@@ -126,6 +126,8 @@ function step(d) {
 }
 
 function route() {
+  // A link straight to a lesson counts as being there, even before smooth scrolling arrives
+  if (entries.some(en => "#" + en.id === location.hash)) { state.last = location.hash.slice(1); save(); }
   if (!deck.on) return;
   const e = entries.findIndex(en => "#" + en.id === location.hash);
   if (e >= 0) show(e, 0);
@@ -136,6 +138,7 @@ function setDeck(on) {
   deck.on = on;
   document.body.classList.toggle("deck", on);
   if (on) return route();
+  route();
   document.body.classList.remove("deck-open");
   document.querySelectorAll(".off").forEach(el => el.classList.remove("off"));
   if (deck.e >= 0) entries[deck.e].scrollIntoView();

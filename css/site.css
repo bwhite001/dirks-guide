@@ -2,7 +2,7 @@
 :root { --white: #FFFFFF; --band: #EEF3FA; --radius-sm: 6px; --radius-lg: 12px; --shadow-1: 0 2px 10px rgba(0,0,0,.08);
   /* Status colours: not in the club palette. Green only ever means correct/done, always with a ✓ */
   --ok: #1B7F3B; --ok-bg: #E8F5EC; --bad-bg: #FCEAEA; }
-html { scroll-behavior: smooth; scroll-padding-top: 70px; }
+html { scroll-padding-top: 70px; }
 a:hover { color: var(--brand-navy); }
 :focus-visible { outline: 3px solid var(--brand-blue); outline-offset: 2px; }
 .wrap { max-width: 860px; margin: 0 auto; padding: 0 14px; }
@@ -87,3 +87,8 @@ ol[data-q] { list-style: none; padding: 0; margin: 0 0 .4rem; }
 .deck-open { padding-bottom: 90px; }
 .deck-open .site-header { display: none; }
 .deck table { display: block; overflow-x: auto; }
+
+/* How to use this guide: screenshots taken by the Playwright tests */
+.howto { margin: .4rem 0 1.4rem; }
+.howto img { display: block; max-width: 100%; height: auto; border: 1px solid var(--border); border-radius: var(--radius-md); box-shadow: var(--shadow-1); }
+.howto.phone img { max-width: 300px; }
