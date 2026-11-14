@@ -65,7 +65,7 @@ for (const [slug, key] of Object.entries(GUIDE.answers)) {
 // Remember the lesson on screen so the next visit can pick up there.
 const lastVisit = state.last;
 const here = new IntersectionObserver(entries => {
-  for (const en of entries) if (en.isIntersecting) { state.last = en.target.id; save(); }
+  if (!deck.on) for (const en of entries) if (en.isIntersecting) { state.last = en.target.id; save(); }
 }, { rootMargin: "-70px 0px -70% 0px" });
 document.querySelectorAll("main > section[data-entry]").forEach(s => here.observe(s));
 if (lastVisit && GUIDE.titles[lastVisit] && !location.hash) {
@@ -74,9 +74,101 @@ if (lastVisit && GUIDE.titles[lastVisit] && !location.hash) {
   $("resume").classList.remove("hide");
 }
 
+// ---- Phones: one slide at a time ----
+// A slide starts at each part of a lesson (section), quiz question (div.q) or, on plain pages, heading (h2).
+// Text before the first one joins the first slide, so a quiz intro sits with question 1.
+const entries = [...document.querySelectorAll("main > section[data-entry]")];
+const deck = { on: false, e: -1, i: 0 };
+
+function slidesOf(entry) {
+  const kids = [...entry.children];
+  const head = kids.filter(k => k.matches(".kicker, h1, .subtitle"));
+  const tail = kids.filter(k => k.matches(".done-row, .score"));
+  let body = kids.filter(k => !head.includes(k) && !tail.includes(k));
+  if (entry.classList.contains("page") && body.length === 1 && body[0].tagName === "SECTION") body = [...body[0].children];
+  const slides = [];
+  for (const el of body) {
+    const cut = el.matches("section, div.q, h2");
+    if (!slides.length || (cut && slides.at(-1).some(x => x.matches("section, div.q, h2")))) slides.push([]);
+    slides.at(-1).push(el);
+  }
+  if (!slides.length) slides.push([]);
+  slides[0].unshift(...head);
+  slides.at(-1).push(...tail);
+  return slides;
+}
+
+function show(e, i = 0) {
+  deck.e = e; deck.i = i;
+  document.body.classList.toggle("deck-open", e >= 0);
+  $("contents").classList.toggle("off", e >= 0);
+  $("resume").classList.toggle("off", e >= 0);
+  entries.forEach((en, n) => en.classList.toggle("off", n !== e));
+  if (e >= 0) {
+    const entry = entries[e], slides = slidesOf(entry);
+    slides.forEach((els, n) => els.forEach(el => el.classList.toggle("off", n !== i)));
+    $("d-pos").textContent = `${GUIDE.titles[entry.id]} · ${i + 1} of ${slides.length}`;
+    $("d-prev").disabled = e === 0 && i === 0;
+    $("d-next").disabled = e === entries.length - 1 && i === slides.length - 1;
+    $("d-next").textContent = i === slides.length - 1 ? "Next lesson ›" : "Next ›";
+    state.last = entry.id; state.lastSlide = i; save();
+    history.replaceState(null, "", "#" + entry.id);
+  }
+  scrollTo(0, 0);
+}
+
+function step(d) {
+  if (deck.e < 0) return;
+  const n = slidesOf(entries[deck.e]).length, i = deck.i + d;
+  if (i >= 0 && i < n) show(deck.e, i);
+  else if (d > 0 && deck.e < entries.length - 1) show(deck.e + 1, 0);
+  else if (d < 0 && deck.e > 0) show(deck.e - 1, slidesOf(entries[deck.e - 1]).length - 1);
+}
+
+function route() {
+  if (!deck.on) return;
+  const e = entries.findIndex(en => "#" + en.id === location.hash);
+  if (e >= 0) show(e, 0);
+  else if (location.hash !== "#main") show(-1);
+}
+
+function setDeck(on) {
+  deck.on = on;
+  document.body.classList.toggle("deck", on);
+  if (on) return route();
+  document.body.classList.remove("deck-open");
+  document.querySelectorAll(".off").forEach(el => el.classList.remove("off"));
+  if (deck.e >= 0) entries[deck.e].scrollIntoView();
+}
+
+$("d-prev").onclick = () => step(-1);
+$("d-next").onclick = () => step(1);
+addEventListener("hashchange", route);
+addEventListener("keydown", e => {
+  if (!deck.on || deck.e < 0 || e.target.matches("input, textarea, select")) return;
+  if (e.key === "ArrowRight") step(1);
+  if (e.key === "ArrowLeft") step(-1);
+});
+let touch = null;
+$("main").addEventListener("touchstart", e => {
+  touch = e.target.closest("table") ? null : [e.touches[0].clientX, e.touches[0].clientY];
+}, { passive: true });
+$("main").addEventListener("touchend", e => {
+  if (!touch || !deck.on) return;
+  const dx = e.changedTouches[0].clientX - touch[0], dy = e.changedTouches[0].clientY - touch[1];
+  if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy)) step(dx < 0 ? 1 : -1);
+});
+$("resume-go").addEventListener("click", e => {
+  const n = entries.findIndex(en => en.id === lastVisit);
+  if (deck.on && n >= 0) { e.preventDefault(); show(n, Math.min(state.lastSlide || 0, slidesOf(entries[n]).length - 1)); }
+});
+const phone = matchMedia("(max-width: 700px)");
+phone.addEventListener("change", () => setDeck(phone.matches));
+
 $("nostore").classList.toggle("hide", Store.available());
 $("reset").onclick = () => $("reset-confirm").classList.remove("hide");
 $("reset-no").onclick = () => $("reset-confirm").classList.add("hide");
 $("reset-yes").onclick = () => { Store.remove("progress"); location.hash = ""; location.reload(); };
 
 paint();
+setDeck(phone.matches);
