@@ -1,11 +1,8 @@
-# Dirk's Guide: Introduction to Radio
+# Dirk's Guide (retired public copy)
 
-Four weeks from new callsign to confident operator: 20 short lessons, four quizzes and nine printable sheets, for the Ipswich & District Radio Club (VK4WIP).
+Dirk's Guide now lives in the members' area of the club website:
+https://ipswichradioclub.org.au/membership/dirks-guide/
 
-**Read it at https://bwhite001.github.io/dirks-guide/**
-
-Progress is kept only in the reader's own browser. There are no accounts and nothing is sent anywhere.
-
-Dirk (VK4DIRK) is a made-up character. Rules change: check the ACMA and the WIA band plan before you rely on a number.
-
-This repository holds the built website only. Please don't edit these files by hand: they are generated and get replaced on the next update.
+This repository serves only a redirect page (`index.html`, and the same page as `404.html` so old
+deep links land there too) for the old public address. Pushing to `main` deploys it to GitHub Pages.
+The custom domain is set in the repository's Pages settings, not in a CNAME file.
