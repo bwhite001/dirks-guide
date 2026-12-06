@@ -6,7 +6,18 @@
 <title>Dirk's Guide has moved - Ipswich &amp; District Radio Club</title>
 <meta name="robots" content="noindex">
 <link rel="canonical" href="https://ipswichradioclub.org.au/membership/dirks-guide/">
-<meta http-equiv="refresh" content="0; url=https://ipswichradioclub.org.au/membership/dirks-guide/">
+<meta http-equiv="refresh" content="2; url=https://ipswichradioclub.org.au/membership/dirks-guide/">
+<script>
+/* Old links were dirks-guide.vk4wip.org.au/#<page>. Send each to the same page on the club site, anything else to the guide's front page. */
+(function () {
+  var home = "https://ipswichradioclub.org.au/membership/dirks-guide/";
+  var pages = "welcome lesson-1 lesson-2 lesson-3 lesson-4 lesson-5 lesson-6 quiz-1 lesson-7 lesson-8 lesson-9 lesson-10 lesson-11 quiz-2 lesson-12 lesson-13 lesson-14 lesson-15 lesson-16 quiz-3 lesson-17 lesson-18 lesson-19 lesson-20 quiz-4 graduation congratulations planner quick-card contact-script handheld-setup antenna-basics station-log radio-lingo hf-rig-guide emergency-radio".split(" ");
+  var id = location.hash.slice(1);
+  var to = pages.indexOf(id) >= 0 ? home + id + "/" : home;
+  document.addEventListener("DOMContentLoaded", function () { var a = document.getElementById("go"); if (a) a.href = to; });
+  location.replace(to);
+})();
+</script>
 <style>
 body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0B2D53;color:#222A35;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.6}
 main{max-width:34rem;margin:1.5rem;padding:2rem;background:#fff;border-top:6px solid #D4AF37;border-radius:16px;text-align:center}
@@ -24,7 +35,7 @@ p{margin:0 0 1rem}
 <img src="/assets/logo.png" alt="Ipswich &amp; District Radio Club VK4WIP logo">
 <h1>Dirk's Guide has moved to the club website</h1>
 <p>Dirk's Guide is now in the members' area of the Ipswich &amp; District Radio Club website. Taking you there now.</p>
-<a class="btn" href="https://ipswichradioclub.org.au/membership/dirks-guide/">Go to Dirk's Guide</a>
+<a class="btn" id="go" href="https://ipswichradioclub.org.au/membership/dirks-guide/">Go to Dirk's Guide</a>
 <p class="small">Members: sign in to read it. Not a member? <a href="https://ipswichradioclub.org.au/membership/">Here's how to join the club</a>.</p>
 </main>
 </body>
